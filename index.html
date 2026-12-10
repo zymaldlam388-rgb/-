@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دليل حُبَيْش الذكي</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #10b981; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    header { text-align: center; padding: 12px 0 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; color: var(--accent); }
+    p.sub { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    input#search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #334155; background: var(--card); color: var(--text); font-size: 1rem; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; }
+    .tab { background: var(--card); color: var(--muted); border: 1px solid #334155; padding: 8px 14px; border-radius: 20px; white-space: nowrap; cursor: pointer; }
+    .tab.active { background: var(--accent); color: #052e16; font-weight: bold; border-color: var(--accent); }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #334155; }
+    .card h3 { margin: 0 0 6px; font-size: 1.1rem; }
+    .badge { display: inline-block; background: #064e3b; color: #6ee7b7; padding: 2px 8px; border-radius: 8px; font-size: 0.78rem; margin-bottom: 8px; }
+    .card p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>دليل حُبَيْش الذكي</h1>
+    <p class="sub">دليل الخدمات والعُزل والمعالم في مديرية حبيش - إب</p>
+  </header>
+
+  <input type="search" id="search" placeholder="ابحث عن عزلة، قرية، خدمة، أو معلم...">
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-cat="all">الكل</button>
+    <button class="tab" data-cat="عزل وقرى">عُزل وقرى</button>
+    <button class="tab" data-cat="خدمات">خدمات</button>
+    <button class="tab" data-cat="معالم">معالم وتاريخ</button>
+  </div>
+
+  <div id="list"></div>
+
+  <script>
+    const directoryData = [
+      { title: "عزلة بني محرم", category: "عزل وقرى", desc: "إحدى عُزل مديرية حبيش وتضم قرى متعددة منها قرية القبلي." },
+      { title: "مركز المديرية - ظلمة حبيش", category: "خدمات", desc: "المركز الإداري والخدمي الرئيسي لمديرية حبيش والأسواق والمرافق العامة." },
+      { title: "حصن حبيش التاريخي", category: "معالم", desc: "من أبرز المعالم التاريخية والأثرية المطلة على جبال ووديان المديرية." }
+    ];
+
+    let currentCat = "all";
+    const listEl = document.getElementById("list");
+    const searchEl = document.getElementById("search");
+
+    function render() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = directoryData.filter(item =>
+        (currentCat === "all" || item.category === currentCat) &&
+        (item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q))
+      );
+      listEl.innerHTML = filtered.length
+        ? filtered.map(i => `<div class="card"><span class="badge">${i.category}</span><h3>${i.title}</h3><p>${i.desc}</p></div>`).join("")
+        : `<p style="text-align:center;color:#94a3b8;">لا توجد نتائج مطابقة.</p>`;
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCat = btn.dataset.cat;
+        render();
+      };
+    });
+
+    searchEl.oninput = render;
+    render();
+  </script>
+</body>
+</html>
